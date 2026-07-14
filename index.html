@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power of Capital – Quyền lực đồng tiền v2.7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #0b0f1a;
+            --void-2: #121a2e;
+            --void-3: #1a2340;
+            --gold: #d4af37;
+            --gold-soft: #f3dfa0;
+            --money: #1c9d5b;
+            --money-deep: #0f7a45;
+            --influence: #7c5cff;
+            --market: #0ea5e9;
+            --danger: #e94b4b;
+            --ink: #1c2233;
+            --ink-soft: #626c85;
+            --paper: #fffdf8;
+            --paper-alt: #faf6ea;
+            --paper-border: #e8dfc4;
+            --line-gold: rgba(212, 175, 55, .4);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 100 100' opacity='0.02'%3E%3Cpath d='M50 10v70M25 35h50M25 35l-10 25h20zM75 35l-10 25h20zM35 80h30' stroke='%23d4af37' stroke-width='2' fill='none'/%3E%3Ccircle cx='50' cy='10' r='3' fill='%23d4af37'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 100 100' opacity='0.015'%3E%3Cpath d='M10 90 Q 30 60 50 90 T 90 90 M30 70 Q 50 40 70 70' stroke='%231c9d5b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"),
+                radial-gradient(circle at 15% 0%, rgba(124, 92, 255, .12), transparent 45%),
+                radial-gradient(circle at 85% 10%, rgba(212, 175, 55, .10), transparent 40%),
+                var(--void);
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; }
+
+        header {
+            text-align: center;
+            background: linear-gradient(160deg, var(--void-2), var(--void-3));
+            color: #fff;
+            padding: 46px 20px 0;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px -15px rgba(0,0,0,.55), inset 0 0 0 1px rgba(212,175,55,.18);
+            margin-bottom: 28px;
+            overflow: hidden;
+            position: relative;
+        }
+        header::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,.5), transparent);
+            height: 1px; top: 0;
+        }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72em; letter-spacing: .18em; text-transform: uppercase;
+            color: var(--gold-soft); background: rgba(212,175,55,.1);
+            border: 1px solid var(--line-gold); padding: 5px 14px; border-radius: 999px;
+        }
+        .eyebrow::before { content: "●"; color: var(--money); font-size: .7em; }
+        header h1 {
+            margin: 18px 0 0; font-family: 'Fraunces', serif; font-weight: 900;
+            font-size: 3.1em; letter-spacing: .5px;
+            background: linear-gradient(180deg, #fff, var(--gold-soft));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        header h2 { margin: 6px 0 0; font-size: 1.3em; font-weight: 500; color: #a7b0c8; font-family: 'Fraunces', serif; font-style: italic; }
+        header p { margin: 14px 0 0; opacity: .75; font-size: 1em; color: #cbd5e1; max-width: 640px; margin-left:auto; margin-right:auto; }
+
+        .ticker-wrap {
+            margin-top: 30px; overflow: hidden; border-top: 1px solid rgba(212,175,55,.25);
+            background: rgba(0,0,0,.25);
+        }
+        .ticker-track {
+            display: flex; width: max-content;
+            animation: ticker-scroll 26s linear infinite;
+            font-family: 'JetBrains Mono', monospace; font-size: .82em; font-weight: 600;
+            padding: 10px 0;
+        }
+        .ticker-track span { white-space: nowrap; padding: 0 26px; color: #dbe2f0; display:flex; align-items:center; gap:6px; }
+        .ticker-track .up { color: #4ade80; }
+        .ticker-track .down { color: #f87171; }
+        @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        .game-layout { display: grid; grid-template-columns: 1fr 380px; gap: 26px; }
+        @media (max-width: 1024px) { .game-layout { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--paper);
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 14px 30px -18px rgba(0,0,0,.5);
+            margin-bottom: 24px;
+            border: 1px solid var(--paper-border);
+            position: relative;
+        }
+        .card h2 {
+            margin-top: 0; margin-bottom: 18px; padding-bottom: 12px;
+            border-bottom: 2px solid var(--paper-border);
+            color: var(--ink); font-family: 'Fraunces', serif; font-weight: 700;
+            font-size: 1.45em; display: flex; align-items: center; gap: 10px;
+        }
+
+        .howto { background: linear-gradient(155deg, #fff, var(--paper-alt)); border: 1px solid var(--paper-border); }
+        .howto-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; }
+        @media (max-width: 720px) { .howto-steps { grid-template-columns: 1fr; } }
+        .howto-step { background: #fff; border: 1px solid var(--paper-border); border-radius: 10px; padding: 16px; position: relative; }
+        .howto-step .num { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.6em; color: var(--gold); display: block; margin-bottom: 4px; }
+        .howto-step b { display: block; color: var(--ink); margin-bottom: 4px; font-size: .98em; }
+        .howto-step span.desc { color: var(--ink-soft); font-size: .88em; }
+
+        .legend-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        .legend-chip { display: flex; align-items: center; gap: 8px; border: 1px solid var(--paper-border); border-radius: 999px; padding: 7px 14px; background: #fff; font-size: .85em; color: var(--ink); }
+        .legend-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .legend-chip b { font-weight: 700; }
+
+        .setup-box { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 18px; background: var(--paper-alt); padding: 16px; border-radius: 10px; border: 1px solid var(--paper-border); }
+        .setup-group { flex: 1; min-width: 150px; }
+        .setup-group label { display: block; font-size: .82em; font-weight: 700; margin-bottom: 6px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%; padding: 10px 12px; border: 1.5px solid var(--paper-border);
+            border-radius: 8px; background: white; font-size: .95em; box-sizing: border-box;
+            font-family: inherit; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+        }
+        select:focus, input[type="text"]:focus, input[type="number"]:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--paper-border); }
+        th { background-color: var(--paper-alt); color: var(--ink-soft); font-weight: 700; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; }
+        .td-team { font-weight: 700; color: var(--ink); font-size: .92em; }
+
+        .stat-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px; font-size: .82em; font-weight: 700; color: white; font-family: 'JetBrains Mono', monospace; }
+        .bg-money { background-color: var(--money); }
+        .bg-influence { background-color: var(--influence); }
+        .bg-market { background-color: var(--market); }
+        .bg-score { background-color: var(--danger); }
+        .score-val { font-weight: 800; font-size: 1.05em; font-family: 'JetBrains Mono', monospace; }
+
+        .round-container { display: none; }
+        .round-container.active { display: block; animation: fadeIn .35s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .round-1 { border-top: 5px solid var(--gold); }
+        .round-2 { border-top: 5px solid var(--market); }
+        .round-3 { border-top: 5px solid var(--influence); }
+        .round-4 { border-top: 5px solid #ec4899; }
+        .round-5 { border-top: 5px solid var(--danger); }
+
+        .round-header { background: var(--void-2); color: #fff; padding: 14px 20px; border-radius: 10px; font-weight: 700; font-size: 1.08em; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .round-header span:last-child { font-family: 'JetBrains Mono', monospace; font-size: .82em; color: var(--gold-soft); background: rgba(212,175,55,.15); padding: 3px 10px; border-radius: 999px; }
+        .round-tip { font-size: .88em; color: var(--ink-soft); background: var(--paper-alt); border-left: 3px solid var(--gold); padding: 8px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 18px; }
+
+        .team-action-card { border: 1px solid var(--paper-border); border-radius: 10px; padding: 18px; margin-bottom: 15px; background: #fff; transition: all .2s; position: relative; }
+        .team-action-card.completed { border-color: var(--money); background: #f0fdf4; }
+        .team-action-card.eliminated { opacity: .4; background: #e2e8f0; pointer-events: none; }
+        .team-action-title { font-weight: 700; font-size: 1.08em; margin-bottom: 14px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'Fraunces', serif; }
+
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+        .option-btn { background: #fff; border: 1.5px solid var(--paper-border); padding: 13px 14px; border-radius: 10px; cursor: pointer; text-align: left; transition: all .15s; font-size: .9em; color: var(--ink); font-family: inherit; line-height: 1.5; }
+        .option-btn b { color: var(--ink); }
+        .option-btn:hover:not(:disabled) { border-color: var(--market); background: #f0f9ff; transform: translateY(-1px); }
+        .option-btn.selected { border-color: var(--money); background: #ecfdf5; box-shadow: 0 0 0 2px var(--money); }
+        .option-btn:disabled { cursor: not-allowed; opacity: .6; }
+
+        .btn-action { background: var(--void-2); color: #fff; border: 1px solid rgba(212,175,55,.3); padding: 11px 22px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all .15s; font-family: inherit; font-size: .95em; }
+        .btn-action:hover:not(:disabled) { background: var(--void-3); border-color: var(--gold); transform: translateY(-1px); }
+        .btn-action:disabled { background: #cbd5e1; border-color: transparent; cursor: not-allowed; color: #64748b; }
+
+        .event-box { padding: 12px 14px; border-radius: 8px; margin-top: 12px; font-size: .9em; color: var(--ink); line-height: 1.4; transition: all 0.3s ease; }
+        .event-good { background: #f0fdf4; border: 1px dashed var(--money); color: #166534; animation: flashGreen 0.5s ease; }
+        .event-bad { background: #fef2f2; border: 1px dashed var(--danger); color: #991b1b; animation: flashRed 0.5s ease; }
+        .event-neutral { background: #f8fafc; border: 1px dashed #94a3b8; color: #334155; }
+
+        @keyframes flashGreen { 0% { background: #4ade80; } 100% { background: #f0fdf4; } }
+        @keyframes flashRed { 0% { background: #f87171; } 100% { background: #fef2f2; } }
+
+        .event-dashboard { background: var(--paper-alt); border: 1px solid var(--paper-border); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85em; }
+        .event-dashboard-title { font-weight: 700; margin-bottom: 6px; color: var(--void-3); display: flex; align-items: center; gap: 6px; }
+        .event-list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+        .event-item-info { background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--paper-border); display: flex; justify-content: space-between; align-items: center; }
+
+        .dice-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 14px; }
+        .dice { font-size: 3em; display: inline-block; line-height: 1; }
+        .dice.shaking { animation: dice-shake .18s linear infinite; }
+        @keyframes dice-shake {
+            0%   { transform: rotate(0deg) scale(1); }
+            25%  { transform: rotate(-18deg) scale(1.08); }
+            50%  { transform: rotate(14deg) scale(0.94); }
+            75%  { transform: rotate(-10deg) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .crisis-stage { text-align: center; margin: 18px 0 22px; }
+        .btn-crisis { font-size: 1.05em; padding: 16px 32px; background: linear-gradient(135deg, #7c3aed, var(--danger)); border: none; }
+        .crisis-display { margin-top: 18px; border-radius: 14px; padding: 28px 20px; color: #fff; }
+        .crisis-display.spinning { animation: crisis-pulse .28s ease-in-out infinite; }
+        .crisis-display.settled { animation: crisis-pop .45s ease-out; box-shadow: 0 16px 36px -16px rgba(0,0,0,.55); }
+        .crisis-label { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.5em; display: block; }
+        .crisis-label.big { font-size: 1.9em; }
+        .crisis-narrative { display: block; margin-top: 12px; font-weight: 500; font-size: .95em; opacity: .95; max-width: 560px; margin-left: auto; margin-right: auto; }
+        @keyframes crisis-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes crisis-pop { 0% { transform: scale(.9); opacity: .4; } 60% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+
+        .sidebar { position: sticky; top: 20px; }
+        .rank-row td:first-child { display: flex; align-items: center; gap: 8px; }
+        .medal { font-size: 1.1em; }
+        .bar-track { height: 6px; background: var(--paper-alt); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--money)); border-radius: 999px; transition: width .4s; }
+        .delta { font-family: 'JetBrains Mono', monospace; font-size: .78em; font-weight: 700; }
+        .delta.up { color: var(--money); }
+        .delta.down { color: var(--danger); }
+        .delta.flat { color: var(--ink-soft); }
+
+        .formula-box { font-size: .82em; color: var(--ink-soft); margin-top: 16px; border-top: 1px dashed var(--paper-border); padding-top: 14px; font-family: 'JetBrains Mono', monospace; line-height: 1.7; }
+        .formula-box b { color: var(--ink); font-family: 'Inter', sans-serif; }
+
+        .philosophy-section { background: var(--paper-alt); border-top: 5px solid var(--void-2); padding: 20px; border-radius: 12px; margin-top: 20px; }
+        .round-summary-box { background: #fefce8; border: 1px solid #fef08a; padding: 15px; border-radius: 10px; margin-top: 20px; display: none; border-left: 4px solid #eab308; }
+        .round-summary-box.active { display: block; animation: fadeIn 0.4s ease; }
+        .round-summary-title { font-family: 'Fraunces', serif; font-weight: 700; color: #854d0e; margin-top: 0; margin-bottom: 8px; font-size: 1.15em; }
+        
+        .q-box { background: #fff; padding: 16px 18px; border-radius: 10px; margin-top: 14px; border: 1px solid var(--paper-border); }
+        .q-title { font-weight: 700; color: var(--ink); margin: 0 0 10px 0; font-family: 'Fraunces', serif; font-size: 1.05em; }
+        .quiz-options { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+        .quiz-opt-btn { background: #fff; border: 1px solid var(--paper-border); padding: 10px 14px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 0.9em; transition: all 0.2s; }
+        .quiz-opt-btn:hover:not(:disabled) { background: var(--paper-alt); border-color: var(--gold); }
+        .quiz-opt-btn.correct { background: #dcfce7; border-color: var(--money); color: #15803d; font-weight: 600; }
+        .quiz-opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #b91c1c; }
+        .a-content { margin-top: 10px; color: #334155; display: none; font-style: italic; background: var(--paper-alt); padding: 12px 14px; border-radius: 8px; font-size: .95em; border-left: 3px solid var(--gold); }
+
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+
+        .winner-announce { text-align: center; padding: 34px 24px; background: linear-gradient(160deg, #fff7e6, #fef3c7); border: 2px solid var(--gold); border-radius: 14px; color: #7c5a12; margin-bottom: 22px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="eyebrow">Học phần triết học kinh tế · Phiên bản 2.7</span>
+        <h1>POWER OF CAPITAL</h1>
+        <h2>Quyền lực đồng tiền</h2>
+        <p>Mô phỏng 5 vòng đời độc quyền của tập đoàn tư bản — Vận dụng lý luận Lênin về tư bản tài chính áp dụng vào thực tiễn kinh tế vĩ mô kinh tế mở Việt Nam.</p>
+        <div class="ticker-wrap">
+            <div class="ticker-track">
+                <span>💰 TÀI SẢN <span class="up">▲</span></span>
+                <span>🌎 ẢNH HƯỞNG <span class="up">▲</span></span>
+                <span>🏢 KIỂM SOÁT THỊ TRƯỜNG <span class="up">▲</span></span>
+                <span>🤝 CHỐNG CÁ BÉ NUỐT CÁ LỚN TẠI V3</span>
+                <span>🎭 KHỦNG HOẢNG NGẪU NHIÊN TẠI V4</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="setup-panel">
+        <div class="card howto">
+            <h2>🧭 Hướng dẫn vận hành hệ thống nâng cấp v2.7</h2>
+            <div class="howto-steps">
+                <div class="howto-step">
+                    <span class="num">V1</span>
+                    <b>Danh mục đa dạng</b>
+                    <span class="desc">Bổ sung ngành Năng lượng xanh & Net-Zero hợp thời đại kinh tế mở hiện nay.</span>
+                </div>
+                <div class="howto-step">
+                    <span class="num">V3</span>
+                    <b>Khấu trừ thâu tóm</b>
+                    <span class="desc">Tự động trừ trực tiếp các chỉ số của đối thủ khi thương vụ M&A diễn ra thành công.</span>
+                </div>
+                <div class="howto-step">
+                    <span class="num">⚙️</span>
+                    <b>Tổng kết cá nhân</b>
+                    <span class="desc">Hệ thống phân tích báo cáo tài chính trực quan sau mỗi vòng dành riêng cho người chơi.</span>
+                </div>
+            </div>
+            <div class="legend-row">
+                <div class="legend-chip"><span class="dot" style="background:var(--money)"></span>💰 <b>Tài sản</b></div>
+                <div class="legend-chip"><span class="dot" style="background:var(--influence)"></span>🌎 <b>Ảnh hưởng</b></div>
+                <div class="legend-chip"><span class="dot" style="background:var(--market)"></span>🏢 <b>Kiểm soát thị trường (x3 Trọng số)</b></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>⚙️ Thiết lập đội chơi</h2>
+            <div class="setup-box">
+                <div class="setup-group">
+                    <label>Số lượng tập đoàn tài chính</label>
+                    <select id="team-count" onchange="generateTeamSetupInputs()">
+                        <option value="4">4 Đội</option>
+                        <option value="5" selected>5 Đội</option>
+                        <option value="6">6 Đội</option>
+                        <option value="7">7 Đội</option>
+                    </select>
+                </div>
+            </div>
+            <div id="team-names-inputs" class="options-grid"></div>
+            <div class="text-center mt-20">
+                <button class="btn-action" style="padding: 14px 34px; font-size: 1.1em;" onclick="startGame()">🚀 Kích hoạt thị trường</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-panel" class="game-layout" style="display: none;">
+        <div>
+            <!-- VÒNG 1 -->
+            <div id="round-1" class="round-container card round-1">
+                <div class="round-header">
+                    <span>🌱 VÒNG 1 · KHỞI NGHIỆP ĐA LĨNH VỰC (Chọn Ngành & Bốc Thẻ Tỷ Lệ)</span>
+                    <span>Giai đoạn 1/5</span>
+                </div>
+                <div class="round-tip">Mỗi tập đoàn chọn 1 ngành cốt lõi để đầu tư nguồn lực ban đầu.</div>
+                
+                <div class="event-dashboard">
+                    <div class="event-dashboard-title">🗂️ Danh sách thẻ sự kiện thị trường vòng 1 (Xác suất đều nhau: 14.2%):</div>
+                    <div class="event-list-grid" id="r1-event-dashboard-list"></div>
+                </div>
+
+                <div id="r1-teams-container"></div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" id="r1-next-btn" onclick="nextRound(1)" disabled>Vui lòng cho tất cả các đội hoàn thành lượt... ➡️</button>
+                </div>
+                <div id="summary-round-1" class="round-summary-box"></div>
+            </div>
+
+            <!-- VÒNG 2 -->
+            <div id="round-2" class="round-container card round-2">
+                <div class="round-header">
+                    <span>🏢 VÒNG 2 · ĐẤU GIÁ QUYỀN KHAI THÁC THỊ TRƯỜNG (Cơ chế Bidding)</span>
+                    <span>Giai đoạn 2/5</span>
+                </div>
+                <div class="round-tip">Nhập số tiền đấu giá kín. Đội ra giá cao nhất (không vượt ngân sách hiện có) sẽ thắng toàn bộ gói tài nguyên chiến lược.</div>
+                
+                <div id="r2-bidding-area">
+                    <div id="r2-bidding-inputs" class="options-grid"></div>
+                    <div class="text-center mt-20">
+                        <button class="btn-action" id="r2-submit-bid-btn" style="background:var(--market);" onclick="executeR2Bidding()">🔨 Gõ búa - Công bố kết quả đấu giá</button>
+                    </div>
+                </div>
+                <div id="r2-bid-result" class="event-box event-neutral" style="display:none; margin-top:15px;"></div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" id="r2-next-btn" onclick="nextRound(2)" disabled>Vui lòng hoàn thành đấu giá... ➡️</button>
+                </div>
+                <div id="summary-round-2" class="round-summary-box"></div>
+            </div>
+
+            <!-- VÒNG 3 -->
+            <div id="round-3" class="round-container card round-3">
+                <div class="round-header">
+                    <span>🤝 VÒNG 3 · CHIẾN LƯỢC ĐỘC QUYỀN VÀ M&A (Chặn lỗi cá bé nuốt cá lớn)</span>
+                    <span>Giai đoạn 3/5</span>
+                </div>
+                <div class="round-tip">💡 **Quy tắc bảo vệ vốn:** Tập đoàn có số vốn thấp hơn **không được phép** lựa chọn thâu tóm tập đoàn có số vốn lớn hơn. Hành động thâu tóm thành công sẽ làm giảm sút trực tiếp các chỉ số tích lũy của đối thủ bị nuốt chửng. Một tập đoàn <b>đã bị thâu tóm (M&A) thì không thể là mục tiêu bị thâu tóm thêm lần nào nữa</b>. Khi chọn mục tiêu, hệ thống sẽ hiển thị <b>xác suất sát nhập thành công ước tính</b>, tỷ lệ thuận theo thị phần tích lũy 🏢 của bạn so với đối thủ.</div>
+                <div id="r3-teams-container"></div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" id="r3-next-btn" onclick="nextRound(3)" disabled>Vui lòng xác nhận hành động cho các đội... ➡️</button>
+                </div>
+                <div id="summary-round-3" class="round-summary-box"></div>
+            </div>
+
+            <!-- VÒNG 4 -->
+            <div id="round-4" class="round-container card round-4">
+                <div class="round-header">
+                    <span>🎭 VÒNG 4 · KHỦNG HOẢNG TRUYỀN THÔNG (Bốc Thẻ Ngẫu Nhiên Hệ Số Phân Phối Độc Bản)</span>
+                    <span>Giai đoạn 4/5</span>
+                </div>
+                <div class="round-tip">Mỗi đội nhấn nút để bốc ngẫu nhiên 1 Thẻ Khủng Hoảng Độc Bản từ hệ thống. Các thẻ được phân phối công bằng, thể hiện chi tiết chỉ số bị trừ/cộng trực tiếp.</div>
+                
+                <div class="event-dashboard">
+                    <div class="event-dashboard-title">🗂️ Danh sách kho thẻ khủng hoảng Vòng 4 (Tỷ lệ phân phối ngẫu nhiên độc bản):</div>
+                    <div class="event-list-grid" id="r4-crisis-dashboard-list"></div>
+                </div>
+
+                <div id="r4-teams-container"></div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" id="r4-next-btn" onclick="nextRound(4)" disabled>Vui lòng bốc thẻ khủng hoảng cho tất cả các đội... ➡️</button>
+                </div>
+                <div id="summary-round-4" class="round-summary-box"></div>
+            </div>
+
+            <!-- VÒNG 5 -->
+            <div id="round-5" class="round-container card round-5">
+                <div class="round-header">
+                    <span>⚠️ VÒNG 5 · KHỦNG HOẢNG KINH TẾ TOÀN CẦU (Vòng Quay Biến Động Vĩ Mô)</span>
+                    <span>Giai đoạn 5/5</span>
+                </div>
+                <div class="round-tip">Kích hoạt vòng quay vĩ mô chung và lựa chọn phương thức ứng phó tối ưu hóa dòng tiền.</div>
+                <div id="r5-crisis-stage" class="crisis-stage">
+                    <button class="btn-action btn-crisis" id="r5-spin-btn" onclick="spinGlobalCrisis()">🌍 Kích hoạt vòng quay biến động kinh tế toàn cầu</button>
+                    <div id="r5-crisis-display" class="crisis-display" style="display:none;"></div>
+                </div>
+                <div id="r5-teams-container" style="display:none; margin-top:20px;"></div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" style="background: var(--danger); border-color: var(--danger);" id="r5-end-btn" onclick="endGame()" disabled>Vui lòng hoàn thành phản ứng vĩ mô... 🏁</button>
+                </div>
+            </div>
+
+            <!-- KẾT QUẢ CHUNG CUỘC -->
+            <div id="round-final" class="round-container card">
+                <h2>🏆 Bảng vàng danh dự Đầu sỏ tài chính</h2>
+                <div id="winner-announcement" class="winner-announce"></div>
+
+                <div class="card philosophy-section">
+                    <h2>📚 Hệ thống Trắc nghiệm Tối ưu Kiến thức & Thảo luận Triết học</h2>
+                    <div class="q-box" id="quiz-1">
+                        <p class="q-title">Câu 1: Theo lý luận của Lênin, sự hình thành của "Tư bản tài chính" là kết quả của quá trình nào?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-opt-btn" onclick="checkQuiz(1, false, this)">A. Sự tách rời hoàn toàn giữa tư bản cho vay và tư bản sản xuất thực tế.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(1, true, this)">B. Sự dung hợp/kết hợp giữa tư bản độc quyền ngân hàng với tư bản độc quyền công nghiệp.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(1, false, this)">C. Sự biến mất hoàn toàn của hình thức tư bản thương nghiệp truyền thống.</button>
+                        </div>
+                        <div class="a-content" id="quiz-ans-1"><b>Phân tích:</b> Đáp án B chính xác. Lênin chỉ ra rằng tư bản tài chính không phải thực thể độc lập mà là sự hòa quyện sâu sắc giữa ngân hàng và công nghiệp.</div>
+                    </div>
+
+                    <div class="q-box" id="quiz-2">
+                        <p class="q-title">Câu 2: Quyền lực mềm của độc quyền tư bản tài chính hiện đại được thể hiện như thế nào trong nền kinh tế toàn cầu hóa?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-opt-btn" onclick="checkQuiz(2, false, this)">A. Chỉ sử dụng sức mạnh quân sự để cưỡng chế các quốc gia mở cửa thị trường.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(2, true, this)">B. Thao túng thông qua các quỹ đầu tư, định hạng tín nhiệm, fintech để định hướng dòng vốn toàn cầu.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(2, false, this)">C. Xóa bỏ hoàn toàn biên giới của tất cả các quốc gia để thiết lập thị trường tự do tuyệt đối.</button>
+                        </div>
+                        <div class="a-content" id="quiz-ans-2"><b>Phân tích:</b> Đáp án B chính xác. Tư bản tài chính ngày nay ẩn mình dưới dạng tinh vi, dùng luật chơi tiền tệ quốc tế để tạo sức ép.</div>
+                    </div>
+
+                    <div class="q-box" id="quiz-3">
+                        <p class="q-title">Câu 3: Để bảo vệ lợi ích quốc gia - dân tộc trong nền kinh tế mở, Việt Nam ứng xử như thế nào với dòng vốn nước ngoài?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-opt-btn" onclick="checkQuiz(3, false, this)">A. Mở cửa hoàn toàn, không đặt bất kỳ giới hạn hay trần sở hữu nào cho nhà đầu tư ngoại.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(3, false, this)">B. Đóng cửa tuyệt đối, cách ly nền kinh tế quốc gia khỏi dòng tiền tài chính thế giới.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(3, true, this)">C. Hội nhập chủ động, thiết lập rào an ninh tài chính (giới hạn room ngoại ngân hàng ở mức trần kiểm soát, thu hút FDI có chọn lọc công nghệ).</button>
+                        </div>
+                        <div class="a-content" id="quiz-ans-3"><b>Phân tích:</b> Đáp án C chính xác. Việt Nam thực hiện chiến lược giữ độc lập tự chủ chiến lược, mở cửa có kiểm soát thông qua các công cụ pháp lý vững vàng.</div>
+                    </div>
+                    <div class="q-box" id="quiz-4">
+                        <p class="q-title">Câu 4: Bản chất của "Xuất khẩu tư bản" trong giai đoạn độc quyền của chủ nghĩa tư bản là gì?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-opt-btn" onclick="checkQuiz(4, true, this)">A. Xuất khẩu giá trị ra nước ngoài nhằm mục đích chiếm đoạt giá trị thặng dư cao hơn ở các nước nhận đầu tư.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(4, false, this)">B. Mang hàng hóa tiêu dùng ra thị trường quốc tế để thu về ngoại tệ mạnh.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(4, false, this)">C. Viện trợ không hoàn lại hỗ trợ các nước nghèo phát triển hạ tầng dân sinh.</button>
+                        </div>
+                        <div class="a-content" id="quiz-ans-4"><b>Phân tích:</b> Đáp án A chính xác. Xuất khẩu tư bản (dưới dạng đầu tư trực tiếp FDI hoặc gián tiếp FII) nhằm tìm kiếm tỷ suất lợi nhuận cao ở những nơi có tài nguyên dồi dào, giá nhân công rẻ và thị trường chưa bão hòa, phân biệt với xuất khẩu hàng hóa đơn thuần.</div>
+                    </div>
+
+                    <div class="q-box" id="quiz-5">
+                        <p class="q-title">Câu 5: Trong nền kinh tế độc quyền, "Giá cả độc quyền" được xác định dựa trên nguyên tắc nào?</p>
+                        <div class="quiz-options">
+                            <button class="quiz-opt-btn" onclick="checkQuiz(5, false, this)">A. Hoàn toàn bằng giá trị thực tế của hàng hóa cộng với chi phí vận chuyển trung bình.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(5, true, this)">B. Chi phí sản xuất cộng với lợi nhuận độc quyền cao nhờ vị thế khống chế thị trường.</button>
+                            <button class="quiz-opt-btn" onclick="checkQuiz(5, false, this)">C. Mức giá thấp nhất có thể để hỗ trợ tối đa cho đời sống người tiêu dùng xã hội.</button>
+                        </div>
+                        <div class="a-content" id="quiz-ans-5"><b>Phân tích:</b> Đáp án B chính xác. Các tổ chức độc quyền áp đặt giá cả độc quyền (cao khi bán, thấp khi mua) dựa trên sự áp đảo và thao túng nguồn cung - cầu thị trường, tách rời khỏi giá trị thực tế của hàng hóa.</div>
+                    </div>
+
+                    
+                </div>
+                <div class="text-center mt-20">
+                    <button class="btn-action" onclick="location.reload()">🔄 Khởi tạo phiên giao dịch mới</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢNG ĐIỂM REAL-TIME -->
+        <div class="sidebar">
+            <div class="card">
+                <h2>📊 Bảng xếp hạng thị trường</h2>
+                <div class="board-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tập đoàn</th>
+                                <th>💰</th>
+                                <th>🌎</th>
+                                <th>🏢</th>
+                                <th>Tổng</th>
+                            </tr>
+                        </thead>
+                        <tbody id="live-leaderboard-body"></tbody>
+                    </table>
+                </div>
+                <div class="formula-box">
+                    <b>Công thức tính Tổng Quyền lực:</b><br>
+                    Tổng = 💰 Tài sản + (🌎 Ảnh hưởng × 2) + (🏢 Kiểm soát × 3)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let teams = [];
+    let currentRound = 1;
+    let r1Choices = {};
+    let r4Choices = {};
+    let r5Choices = {};
+
+    const r1Events = [
+        { text: "Bùng nổ công nghệ: Giải pháp phần mềm tích hợp dẫn đầu thị trường.", asset: 30, influence: 10, market: 5, type: "good" },
+        { text: "Chiến dịch Viral đột phá: Thu hút lượng người dùng khổng lồ.", asset: 10, influence: 30, market: 5, type: "good" },
+        { text: "Khủng hoảng chip toàn cầu: Thiếu hụt linh kiện khiến tiến độ sản xuất đình trệ.", asset: -15, influence: -5, market: 0, type: "bad" },
+        { text: "Gọi vốn thành công: Quỹ đầu tư mạo hiểm rót vốn định giá cao.", asset: 40, influence: 5, market: 0, type: "good" },
+        { text: "Tranh chấp pháp lý: Bị đối thủ khởi kiện vi phạm sở hữu trí tuệ.", asset: -20, influence: -15, market: -5, type: "bad" },
+        { text: "Săn đầu người thành công: Chiêu mộ giám đốc vận hành của đối thủ.", asset: 0, influence: 15, market: 15, type: "good" },
+        { text: "Thay đổi quy định ngành: Quy định mới khiến chi phí vận hành tăng.", asset: -10, influence: 0, market: -5, type: "bad" }
+    ];
+
+    const r4CrisisPool = [
+        { text: "Rò rỉ dữ liệu máy chủ: Hệ thống bảo mật đám mây bị tấn công.", asset: -30, influence: -20, market: -5, type: "bad" },
+        { text: "Bê bối truyền thông: Lãnh đạo cấp cao phát ngôn gây tranh cãi công chúng.", asset: -15, influence: -35, market: 0, type: "bad" },
+        { text: "Lỗi sản phẩm phần mềm: Cập nhật mới gây treo hệ thống diện rộng.", asset: -25, influence: -10, market: -15, type: "bad" },
+        { text: "Ủy ban cạnh tranh thanh tra: Nghi vấn độc quyền chèn ép doanh nghiệp nhỏ.", asset: -20, influence: -15, market: -10, type: "bad" },
+        { text: "Tẩy chay từ cộng đồng: Chiến dịch tiếp thị bị hiểu sai thông điệp.", asset: -10, influence: -40, market: -5, type: "bad" },
+        { text: "Rung lắc chuỗi cung ứng: Nhà cung ứng độc quyền tăng giá đột biến.", asset: -35, influence: -5, market: -10, type: "bad" },
+        { text: "Tranh chấp bản quyền thuật toán: Bị tòa án yêu cầu tạm dừng tính năng cốt lõi.", asset: -40, influence: -10, market: -15, type: "bad" }
+    ];
+
+    const crisisSegments = [
+        { key: 'mild', label: '🌤️ Suy thoái chu kỳ nhẹ', weight: 20, impact: -0.05, color: '#d97706', narrative: 'Thị trường rung lắc nhẹ, tác động không đáng kể đến các tập đoàn lớn.' },
+        { key: 'moderate', label: '⛈️ Khủng hoảng tài chính vừa', weight: 28, impact: -0.15, color: '#c2410c', narrative: 'Dòng vốn ngoại rút ròng khỏi các thị trường mới nổi.' },
+        { key: 'severe', label: '🌪️ Đóng băng hệ thống nặng', weight: 24, impact: -0.28, color: '#b91c1c', narrative: 'Nổ bong bóng tài sản toàn cầu, chuỗi cung ứng đứt gãy.' },
+        { key: 'mega', label: '☄️ Siêu khủng hoảng kinh tế', weight: 13, impact: -0.45, color: '#5b21b6', narrative: 'Đổ vỡ hệ thống tài chính, thanh lọc khốc liệt toàn bộ thị trường.' },
+        { key: 'rebound', label: '🌈 Đảo chiều phục hồi thần kỳ', weight: 15, impact: 0.15, color: '#15803d', narrative: 'Các ngân hàng trung ương bơm gói kích cầu, dòng tiền quay trở lại.' }
+    ];
+
+    let currentCrisis = null;
+
+    function generateTeamSetupInputs() {
+        const count = parseInt(document.getElementById('team-count').value);
+        const container = document.getElementById('team-names-inputs');
+        container.innerHTML = '';
+        for (let i = 1; i <= count; i++) {
+            const char = String.fromCharCode(64 + i);
+            container.innerHTML += `
+                <div class="setup-group">
+                    <label>Tập đoàn tài chính ${i}</label>
+                    <input type="text" id="team-name-${i}" value="Tập đoàn ${char}">
+                </div>
+            `;
+        }
+    }
+
+    function initDashboards() {
+        const listContainer = document.getElementById('r1-event-dashboard-list');
+        listContainer.innerHTML = '';
+        r1Events.forEach(e => {
+            let color = e.type === "good" ? "var(--money)" : "var(--danger)";
+            listContainer.innerHTML += `
+                <div class="event-item-info">
+                    <span style="max-width:70%; font-weight:500;">${e.text}</span>
+                    <span style="font-family:'JetBrains Mono'; font-weight:700; color:${color}; font-size:0.9em;">
+                        💰${e.asset>=0?'+':''}${e.asset} 🌎${e.influence>=0?'+':''}${e.influence} 🏢${e.market>=0?'+':''}${e.market}
+                    </span>
+                </div>
+            `;
+        });
+
+        const r4Container = document.getElementById('r4-crisis-dashboard-list');
+        r4Container.innerHTML = '';
+        r4CrisisPool.forEach(e => {
+            r4Container.innerHTML += `
+                <div class="event-item-info">
+                    <span style="max-width:65%; font-weight:500; color:var(--danger);">${e.text}</span>
+                    <span style="font-family:'JetBrains Mono'; font-weight:700; color:var(--danger); font-size:0.9em;">
+                        💰${e.asset} 🌎${e.influence} 🏢${e.market}
+                    </span>
+                </div>
+            `;
+        });
+    }
+
+    function startGame() {
+        const count = parseInt(document.getElementById('team-count').value);
+        teams = [];
+        for (let i = 1; i <= count; i++) {
+            const name = document.getElementById(`team-name-${i}`).value || `Tập đoàn ${String.fromCharCode(64 + i)}`;
+            teams.push({
+                id: i,
+                name: name,
+                asset: 100,
+                influence: 15,
+                market: 15,
+                eliminated: false,
+                mergedInto: null,
+                prevTotal: 175
+            });
+        }
+        document.getElementById('setup-panel').style.display = 'none';
+        document.getElementById('game-panel').style.display = 'grid';
+        initDashboards();
+        updateLeaderboard();
+        buildRound1();
+        showRound(1);
+    }
+
+    function calculateTotal(t) {
+        if (t.eliminated) return 0;
+        let score = t.asset + (t.influence * 2) + (t.market * 3);
+        return score < 0 ? 0 : score;
+    }
+
+    function updateLeaderboard() {
+        const tbody = document.getElementById('live-leaderboard-body');
+        tbody.innerHTML = '';
+        const sortedTeams = [...teams].sort((a, b) => calculateTotal(b) - calculateTotal(a));
+        const maxTotal = Math.max(1, ...teams.map(t => calculateTotal(t)));
+        const medals = ['🥇', '🥈', '🥉'];
+
+        sortedTeams.forEach((t, idx) => {
+            const total = calculateTotal(t);
+            const prev = t.prevTotal || total;
+            const delta = Math.round(total - prev);
+            t.prevTotal = total;
+
+            let rowStyle = t.eliminated ? 'class="team-action-card eliminated"' : 'class="rank-row"';
+            let statusText = t.eliminated ? ` <small style="color:var(--danger); font-weight:bold;">(M&A)</small>` : '';
+            let medal = (!t.eliminated && idx < 3) ? `<span class="medal">${medals[idx]}</span>` : '';
+            let deltaHTML = delta > 0 ? `<span class="delta up">▲${delta}</span>` : delta < 0 ? `<span class="delta down">▼${Math.abs(delta)}</span>` : `<span class="delta flat">–</span>`;
+            const barWidth = t.eliminated ? 0 : Math.max(4, Math.round((total / maxTotal) * 100));
+
+            tbody.innerHTML += `
+                <tr ${rowStyle}>
+                    <td class="td-team">${medal}${t.name}${statusText}</td>
+                    <td>${Math.round(t.asset)}</td>
+                    <td>${t.influence}</td>
+                    <td>${t.market}</td>
+                    <td class="bar-cell">
+                        <div class="flex-between">
+                            <span class="score-val">${Math.round(total)}</span>
+                            ${deltaHTML}
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:${barWidth}%;"></div></div>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function showRound(r) {
+        document.querySelectorAll('.round-container').forEach(el => el.classList.remove('active'));
+        document.getElementById(`round-${r}`).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    // --- VÒNG 1 ---
+    function buildRound1() {
+        const container = document.getElementById('r1-teams-container');
+        container.innerHTML = '';
+        teams.forEach(t => {
+            container.innerHTML += `
+                <div class="team-action-card" id="r1-card-${t.id}">
+                    <div class="team-action-title">
+                        <span>🏢 ${t.name}</span>
+                        <span class="stat-badge bg-money">Vốn: ${t.asset} 💰</span>
+                    </div>
+                    <div class="options-grid">
+                        <button class="option-btn" id="r1-opt-${t.id}-1" onclick="selectR1Option(${t.id}, 1, -20, 35, 5, 5)">
+                            <b>💻 Thiết kế chip & Bán dẫn</b><br>Phí: 20💰 | Định hướng: +35💰, +5🌎, +5🏢
+                        </button>
+                        <button class="option-btn" id="r1-opt-${t.id}-2" onclick="selectR1Option(${t.id}, 2, -15, 10, 30, 10)">
+                            <b>🤖 AI & Fintech Số hóa</b><br>Phí: 15💰 | Định hướng: +10💰, +30🌎, +10🏢
+                        </button>
+                        <button class="option-btn" id="r1-opt-${t.id}-3" onclick="selectR1Option(${t.id}, 3, -25, 45, 0, 15)">
+                            <b>📦 Logistics toàn cầu</b><br>Phí: 25💰 | Định hướng: +45💰, +0🌎, +15🏢
+                        </button>
+                        <button class="option-btn" id="r1-opt-${t.id}-4" onclick="selectR1Option(${t.id}, 4, -18, 20, 15, 20)">
+                            <b>🔋 Năng lượng xanh & Net-Zero</b><br>Phí: 18💰 | Định hướng: +20💰, +15🌎, +20🏢
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn-action" style="background:var(--money-deep);" id="r1-draw-btn-${t.id}" disabled onclick="drawR1Event(${t.id})">🎲 Bốc thẻ thị trường ngẫu nhiên</button>
+                    </div>
+                    <div id="r1-event-result-${t.id}" class="event-box" style="display:none;"></div>
+                </div>
+            `;
+        });
+    }
+
+    function selectR1Option(teamId, optIdx, cost, asset, inf, mkt) {
+        if(r1Choices[teamId] && r1Choices[teamId].drawn) return;
+        r1Choices[teamId] = { cost, asset, inf, mkt, drawn: false };
+        for (let i = 1; i <= 4; i++) {
+            let opt = document.getElementById(`r1-opt-${teamId}-${i}`);
+            if(opt) opt.classList.remove('selected');
+        }
+        document.getElementById(`r1-opt-${teamId}-${optIdx}`).classList.add('selected');
+        document.getElementById(`r1-draw-btn-${teamId}`).disabled = false;
+    }
+
+    function drawR1Event(teamId) {
+        const choice = r1Choices[teamId];
+        if (!choice || choice.drawn) return;
+        choice.drawn = true;
+
+        for (let i = 1; i <= 4; i++) {
+            let opt = document.getElementById(`r1-opt-${teamId}-${i}`);
+            if(opt) opt.disabled = true;
+        }
+        document.getElementById(`r1-draw-btn-${teamId}`).disabled = true;
+
+        const evBox = document.getElementById(`r1-event-result-${teamId}`);
+        evBox.style.display = 'block';
+        evBox.className = "event-box event-neutral";
+        evBox.innerHTML = `<div class="dice-box"><span class="dice shaking">🎲</span></div>`;
+
+        setTimeout(() => {
+            const t = teams.find(team => team.id === teamId);
+            t.asset = Math.max(0, t.asset + choice.cost + choice.asset);
+            t.influence = Math.max(0, t.influence + choice.inf);
+            t.market = Math.max(0, t.market + choice.mkt);
+
+            const randEvt = r1Events[Math.floor(Math.random() * r1Events.length)];
+            t.asset = Math.max(0, t.asset + randEvt.asset);
+            t.influence = Math.max(0, t.influence + randEvt.influence);
+            t.market = Math.max(0, t.market + randEvt.market);
+
+            evBox.className = `event-box ${randEvt.type === 'good' ? 'event-good' : 'event-bad'}`;
+            evBox.innerHTML = `
+                <b>Thẻ bốc được (14.2%):</b> ${randEvt.text}<br>
+                <span>Biến động chỉ số: Tài sản ${randEvt.asset>=0?'+':''}${randEvt.asset}💰 | Ảnh hưởng ${randEvt.influence>=0?'+':''}${randEvt.influence}🌎 | Kiểm soát ${randEvt.market>=0?'+':''}${randEvt.market}🏢</span>
+            `;
+            document.getElementById(`r1-card-${teamId}`).classList.add('completed');
+            document.getElementById(`r1-draw-btn-${teamId}`).innerText = '✅ Đã hoàn thành';
+            updateLeaderboard();
+
+            const activeTeams = teams.filter(tm => !tm.eliminated);
+            if (activeTeams.every(tm => r1Choices[tm.id] && r1Choices[tm.id].drawn)) {
+                document.getElementById('r1-next-btn').disabled = false;
+                document.getElementById('r1-next-btn').innerText = "Tiến sang Vòng 2 (Đấu giá) ➡️";
+                showRoundSummary(1);
+            }
+        }, 1000);
+    }
+
+    // --- VÒNG 2 ---
+    function buildRound2() {
+        const container = document.getElementById('r2-bidding-inputs');
+        container.innerHTML = '';
+        teams.forEach(t => {
+            if (t.eliminated) return;
+            container.innerHTML += `
+                <div class="setup-group" style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--paper-border);">
+                    <label style="font-weight:700;">🏢 ${t.name}</label>
+                    <div style="font-size:0.8em; color:var(--ink-soft); margin-bottom:4px;">Ngân sách tối đa: ${Math.round(t.asset)} 💰</div>
+                    <input type="number" id="r2-bid-val-${t.id}" min="0" max="${Math.round(t.asset)}" value="0">
+                </div>
+            `;
+        });
+    }
+
+    function executeR2Bidding() {
+        let highestBid = -1;
+        let winnerId = null;
+
+        teams.forEach(t => {
+            if (t.eliminated) return;
+            let bidInput = document.getElementById(`r2-bid-val-${t.id}`);
+            let bidVal = parseFloat(bidInput.value) || 0;
+            if (bidVal > t.asset) bidVal = t.asset;
+            if (bidVal < 0) bidVal = 0;
+            
+            if (bidVal > highestBid) {
+                highestBid = bidVal;
+                winnerId = t.id;
+            }
+            bidInput.disabled = true;
+        });
+
+        document.getElementById('r2-submit-bid-btn').disabled = true;
+        const resBox = document.getElementById('r2-bid-result');
+        resBox.style.display = 'block';
+
+        if (highestBid > 0 && winnerId !== null) {
+            const winner = teams.find(team => team.id === winnerId);
+            winner.asset = Math.max(0, winner.asset - highestBid);
+            winner.market += 40;
+            winner.influence += 20;
+            resBox.className = "event-box event-good";
+            resBox.innerHTML = `🔨 <b>Kết quả:</b> <b>${winner.name}</b> thắng thầu với mức giá <b>${highestBid} 💰</b>! Nhận +40 Kiểm soát 🏢 và +20 Ảnh hưởng 🌎.`;
+        } else {
+            resBox.className = "event-box event-neutral";
+            resBox.innerHTML = "🔨 Không có mức giá thầu hợp lệ lớn hơn 0.";
+        }
+
+        updateLeaderboard();
+        document.getElementById('r2-next-btn').disabled = false;
+        document.getElementById('r2-next-btn').innerText = "Tiến sang Vòng 3 (Sáp nhập M&A) ➡️";
+        showRoundSummary(2);
+    }
+
+    // --- VÒNG 3 ---
+    const TAKEOVER_COST = 50;
+
+    // Tính tỉ lệ % thành công M&A - tỷ lệ thuận theo thị phần tích lũy (t.market) của bên đi thâu tóm so với mục tiêu
+    function calcR3Chance(t, target) {
+        return Math.min(85, Math.max(30, Math.round(40 + (t.market - target.market))));
+    }
+
+    // Dựng danh sách mục tiêu hợp lệ dựa trên trạng thái MỚI NHẤT của teams (loại bỏ các đội đã bị thâu tóm)
+    function buildR3TargetOptions(t) {
+        let html = `<option value="none">-- Chọn mục tiêu thâu tóm --</option>`;
+        teams.forEach(target => {
+            if(!target.eliminated && target.id !== t.id) {
+                if (target.asset <= t.asset) {
+                    const chance = calcR3Chance(t, target);
+                    html += `<option value="${target.id}">${target.name} (Vốn: ${Math.round(target.asset)}💰 · Xác suất thắng ~${chance}%)</option>`;
+                } else {
+                    html += `<option value="none" disabled>${target.name} (Vốn lớn hơn - Khóa thâu tóm ❌)</option>`;
+                }
+            }
+        });
+        return html;
+    }
+
+    // Làm mới lại toàn bộ dropdown mục tiêu của các đội CHƯA hành động, để loại bỏ ngay các đội vừa bị thâu tóm
+    // trong vòng này (tránh trường hợp một đội bị 2 đội khác nhau "thâu tóm" trùng nhau).
+    function refreshR3Targets() {
+        teams.forEach(t => {
+            if (t.eliminated) return;
+            const confirmBtn = document.getElementById(`r3-confirm-${t.id}`);
+            if (!confirmBtn || confirmBtn.disabled) return; // đội đã xác nhận hành động rồi thì không đụng vào nữa
+            const targetSelect = document.getElementById(`r3-target-${t.id}`);
+            if (!targetSelect) return;
+            const currentVal = targetSelect.value;
+            targetSelect.innerHTML = buildR3TargetOptions(t);
+            const stillValid = Array.from(targetSelect.options).some(o => o.value === currentVal && !o.disabled && currentVal !== "none");
+            targetSelect.value = stillValid ? currentVal : "none";
+            updateR3Chance(t.id);
+        });
+    }
+
+    // Hiển thị xác suất thành công M&A ước tính (tỷ lệ thuận theo thị phần tích lũy) khi chọn mục tiêu
+    function updateR3Chance(id) {
+        const t = teams.find(team => team.id === id);
+        const select = document.getElementById(`r3-target-${id}`);
+        const hint = document.getElementById(`r3-chance-${id}`);
+        if (!select || !hint) return;
+        const targetId = parseInt(select.value);
+        const target = teams.find(team => team.id === targetId);
+        if (isNaN(targetId) || !target || target.eliminated) {
+            hint.style.display = 'none';
+            hint.innerHTML = '';
+            return;
+        }
+        const chance = calcR3Chance(t, target);
+        hint.style.display = 'block';
+        hint.innerHTML = `📊 <b>Xác suất sát nhập thành công ước tính: ${chance}%</b> — tỷ lệ thuận theo thị phần tích lũy 🏢 của bạn (${t.market}) so với ${target.name} (${target.market}).`;
+    }
+
+    function buildRound3() {
+        const container = document.getElementById('r3-teams-container');
+        container.innerHTML = '';
+        
+        teams.forEach(t => {
+            if (t.eliminated) return;
+
+            let targetOptionsHTML = buildR3TargetOptions(t);
+
+            container.innerHTML += `
+                <div class="team-action-card" id="r3-card-${t.id}">
+                    <div class="team-action-title">
+                        <span>🏢 ${t.name}</span>
+                        <div>
+                            <span class="stat-badge bg-money">💰 ${Math.round(t.asset)}</span>
+                            <span class="stat-badge bg-market">🏢 ${t.market}</span>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="font-weight:600; font-size:0.9em; display:block; margin-bottom:5px;">Chọn phương thức cơ cấu:</label>
+                        <select id="r3-action-type-${t.id}" onchange="handleR3Select(${t.id})">
+                            <option value="none">Giữ nguyên cấu trúc an toàn</option>
+                            <option value="alliance">Liên minh hợp tác quốc tế (+20 Quyền lực mềm 🌎, +10 Thị phần 🏢)</option>
+                            <option value="takeover" ${t.asset >= TAKEOVER_COST ? '' : 'disabled'}>Thâu tóm đối thủ cạnh tranh (Tốn ${TAKEOVER_COST}💰)</option>
+                        </select>
+                    </div>
+                    <div id="r3-target-block-${t.id}" style="display:none; margin-bottom:12px;">
+                        <select id="r3-target-${t.id}" onchange="updateR3Chance(${t.id})">${targetOptionsHTML}</select>
+                        <div id="r3-chance-${t.id}" style="display:none; margin-top:6px; font-size:0.85em; color:var(--ink-soft); background:var(--paper-alt); border:1px solid var(--paper-border); border-radius:8px; padding:6px 10px;"></div>
+                    </div>
+                    <button class="btn-action" style="padding:6px 14px; font-size:0.85em;" id="r3-confirm-${t.id}" onclick="executeR3Action(${t.id})">Xác nhận hành động</button>
+                    <div id="r3-res-${t.id}" class="event-box" style="display:none;"></div>
+                </div>
+            `;
+        });
+    }
+
+    function handleR3Select(id) {
+        const type = document.getElementById(`r3-action-type-${id}`).value;
+        document.getElementById(`r3-target-block-${id}`).style.display = (type === 'takeover') ? 'block' : 'none';
+        if (type === 'takeover') updateR3Chance(id);
+    }
+
+    function executeR3Action(id) {
+        const t = teams.find(team => team.id === id);
+        const type = document.getElementById(`r3-action-type-${id}`).value;
+        const resBox = document.getElementById(`r3-res-${id}`);
+        resBox.style.display = "block";
+
+        if(type === 'alliance') {
+            t.influence += 20;
+            t.market += 10;
+            resBox.className = "event-box event-good";
+            resBox.innerHTML = "🤝 Thiết lập liên minh thành công! Bạn nhận thêm +20 Ảnh hưởng 🌎 và +10 Kiểm soát thị trường 🏢.";
+        } else if (type === 'takeover') {
+            let targetId = parseInt(document.getElementById(`r3-target-${id}`).value);
+            if (isNaN(targetId)) {
+                alert("Vui lòng chọn một mục tiêu hợp lý để thâu tóm!");
+                return;
+            }
+            let target = teams.find(team => team.id === targetId);
+
+            // Chặn thâu tóm một tập đoàn đã bị loại/thâu tóm trước đó (kể cả vừa bị đội khác nuốt trong cùng vòng này)
+            if (!target || target.eliminated) {
+                resBox.className = "event-box event-bad";
+                resBox.innerHTML = `❌ <b>Không hợp lệ:</b> Tập đoàn mục tiêu đã bị thâu tóm bởi một đối thủ khác trước đó, không thể là mục tiêu nữa!`;
+                document.getElementById(`r3-action-type-${id}`).value = "none";
+                document.getElementById(`r3-target-block-${id}`).style.display = "none";
+                refreshR3Targets();
+                return;
+            }
+            
+            if (target.asset > t.asset) {
+                resBox.className = "event-box event-bad";
+                resBox.innerHTML = `❌ <b>Không hợp lệ:</b> Tập đoàn đối thủ đang sở hữu lượng vốn lớn hơn bạn, không thể thâu tóm!`;
+                return;
+            }
+
+            t.asset = Math.max(0, t.asset - TAKEOVER_COST);
+            let chance = calcR3Chance(t, target);
+            let roll = Math.random() * 100;
+
+            if (roll < chance) {
+                t.market += Math.round(target.market * 0.7);
+                t.asset += Math.round(target.asset * 0.5);
+                
+                // Khấu trừ sâu các chỉ số của đối thủ bị thôn tính
+                target.asset = Math.max(0, target.asset - 50);
+                target.market = Math.max(0, target.market - 15);
+                target.influence = Math.max(0, target.influence - 10);
+                
+                target.eliminated = true;
+                target.mergedInto = id;
+                resBox.className = "event-box event-good";
+                resBox.innerHTML = `🎉 <b>M&A THÀNH CÔNG!</b> (Xác suất tính toán: ${chance}%) Bạn đã thôn tính thành công <b>${target.name}</b>, hấp thụ hạ tầng phát triển và đẩy mạnh quyền lực độc quyền trên thị trường kinh tế! Đối thủ đã bị suy giảm phần lớn tài nguyên cốt lõi và <b>không thể bị thâu tóm lần nữa</b> (đã sáp nhập).`;
+            } else {
+                resBox.className = "event-box event-bad";
+                resBox.innerHTML = `❌ <b>M&A THẤT BẠI!</b> (Xác suất tính toán: ${chance}%) Chiến dịch thâu tóm không đạt sự đồng thuận hoặc bị phong tỏa pháp lý. Bạn mất chi phí triển khai nhưng cấu trúc đối thủ tạm thời chưa bị suy sụp.`;
+            }
+        } else {
+            resBox.className = "event-box event-neutral";
+            resBox.innerHTML = "Bạn đã lựa chọn phương án an toàn để tích lũy dòng tiền nội tại.";
+        }
+
+        document.getElementById(`r3-action-type-${id}`).disabled = true;
+        if(document.getElementById(`r3-target-${id}`)) document.getElementById(`r3-target-${id}`).disabled = true;
+        document.getElementById(`r3-confirm-${id}`).disabled = true;
+        
+        updateLeaderboard();
+        refreshR3Targets();
+        
+        const activeTeams = teams.filter(tm => !tm.eliminated);
+        if(activeTeams.every(tm => document.getElementById(`r3-confirm-${tm.id}`).disabled)) {
+            document.getElementById('r3-next-btn').disabled = false;
+            document.getElementById('r3-next-btn').innerText = "Tiến sang Vòng 4 (Khủng hoảng Ngẫu nhiên) ➡️";
+            showRoundSummary(3);
+        }
+    }
+
+    // --- VÒNG 4 ---
+    let distributedCrisisCards = {};
+
+    function buildRound4() {
+        const container = document.getElementById('r4-teams-container');
+        container.innerHTML = '';
+
+        let shuffledCrisis = [...r4CrisisPool].sort(() => Math.random() - 0.5);
+
+        let idx = 0;
+        teams.forEach(t => {
+            if (t.eliminated) return;
+            distributedCrisisCards[t.id] = shuffledCrisis[idx % shuffledCrisis.length];
+            idx++;
+
+            container.innerHTML += `
+                <div class="team-action-card" id="r4-card-${t.id}">
+                    <div class="team-action-title">
+                        <span>🏢 ${t.name}</span>
+                        <div>
+                            <span class="stat-badge bg-money">💰 ${Math.round(t.asset)}</span>
+                            <span class="stat-badge bg-influence">🌎 ${t.influence}</span>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn-action" style="background:#ec4899; border-color:#db2777;" id="r4-draw-btn-${t.id}" onclick="drawR4CrisisCard(${t.id})">🎭 Bốc thẻ biến cố truyền thông</button>
+                    </div>
+                    <div id="r4-res-${t.id}" class="event-box" style="display:none;"></div>
+                </div>
+            `;
+        });
+    }
+
+    function drawR4CrisisCard(id) {
+        document.getElementById(`r4-draw-btn-${id}`).disabled = true;
+        const resBox = document.getElementById(`r4-res-${id}`);
+        resBox.style.display = 'block';
+        resBox.className = "event-box event-neutral";
+        resBox.innerHTML = `<div class="dice-box"><span class="dice shaking">🎭</span></div>`;
+
+        setTimeout(() => {
+            const t = teams.find(team => team.id === id);
+            const card = distributedCrisisCards[id];
+
+            t.asset = Math.max(0, t.asset + card.asset);
+            t.influence = Math.max(0, t.influence + card.influence);
+            t.market = Math.max(0, t.market + card.market);
+
+            resBox.className = "event-box event-bad";
+            resBox.innerHTML = `
+                <b>⚠️ Biến cố bất ngờ:</b> ${card.text}<br>
+                <span style="font-weight:700; color:var(--danger);">Hậu quả thực tế: Tài sản ${card.asset}💰 | Ảnh hưởng ${card.influence}🌎 | Thị phần ${card.market}🏢</span>
+            `;
+            document.getElementById(`r4-card-${id}`).classList.add('completed');
+            updateLeaderboard();
+
+            const activeTeams = teams.filter(tm => !tm.eliminated);
+            if(activeTeams.every(tm => document.getElementById(`r4-draw-btn-${tm.id}`).disabled)) {
+                document.getElementById('r4-next-btn').disabled = false;
+                document.getElementById('r4-next-btn').innerText = "Tiến sang Vòng 5 (Biến động kinh tế vĩ mô) ➡️";
+                showRoundSummary(4);
+            }
+        }, 1000);
+    }
+
+    // --- VÒNG 5 ---
+    function spinGlobalCrisis() {
+        document.getElementById('r5-spin-btn').disabled = true;
+        const display = document.getElementById('r5-crisis-display');
+        display.style.display = 'block';
+        display.className = 'crisis-display spinning';
+
+        const totalWeight = crisisSegments.reduce((s, c) => s + c.weight, 0);
+        let r = Math.random() * totalWeight;
+        let selected = crisisSegments[0];
+        for (const seg of crisisSegments) {
+            if (r < seg.weight) { selected = seg; break; }
+            r -= seg.weight;
+        }
+
+        setTimeout(() => {
+            currentCrisis = selected;
+            display.className = 'crisis-display settled';
+            display.style.background = selected.color;
+            display.innerHTML = `<span class="crisis-label big">${selected.label}</span><span class="crisis-narrative">${selected.narrative}</span>`;
+            document.getElementById('r5-teams-container').style.display = 'block';
+            buildRound5();
+        }, 1200);
+    }
+
+    function buildRound5() {
+        const container = document.getElementById('r5-teams-container');
+        container.innerHTML = '';
+        teams.forEach(t => {
+            if (t.eliminated) return;
+            container.innerHTML += `
+                <div class="team-action-card" id="r5-card-${t.id}">
+                    <div class="team-action-title">
+                        <span>🏢 ${t.name}</span>
+                        <span class="stat-badge bg-money">💰 Vốn: ${Math.round(t.asset)}</span>
+                    </div>
+                    <div class="options-grid">
+                        <button class="option-btn" id="r5-opt-${t.id}-1" onclick="executeR5(${t.id}, 1)">
+                            🛡️ <b>Phòng thủ vĩ mô</b><br>Chi phí: 0. Giảm thiểu 50% thiệt hại từ biến cố vĩ mô.
+                        </button>
+                        <button class="option-btn" id="r5-opt-${t.id}-2" onclick="executeR5(${t.id}, 2)">
+                            ⚖️ <b>Cân bằng thích ứng</b><br>Phí: 10💰. Giảm 25% thiệt hại + Thưởng tăng trưởng thương hiệu +15🏢.
+                        </button>
+                        <button class="option-btn" id="r5-opt-${t.id}-3" onclick="executeR5(${t.id}, 3)">
+                            🎯 <b>Bắt đáy mạo hiểm</b><br>Phí: 30💰. Chịu biến động nhân hệ số 1.3 | Thưởng lớn: +35🏢, +20🌎.
+                        </button>
+                    </div>
+                    <div id="r5-res-${t.id}" class="event-box" style="display:none;"></div>
+                </div>
+            `;
+        });
+    }
+
+    function executeR5(id, optIdx) {
+        if(r5Choices[id]) return;
+        r5Choices[id] = optIdx;
+        const t = teams.find(team => team.id === id);
+        const resBox = document.getElementById(`r5-res-${id}`);
+        resBox.style.display = "block";
+
+        for (let i = 1; i <= 3; i++) document.getElementById(`r5-opt-${id}-${i}`).disabled = true;
+        document.getElementById(`r5-opt-${id}-${optIdx}`).classList.add('selected');
+
+        let mult = optIdx === 1 ? 0.5 : optIdx === 2 ? 0.75 : 1.3;
+        let cost = optIdx === 1 ? 0 : optIdx === 2 ? 10 : 30;
+        let marketBonus = optIdx === 1 ? 0 : optIdx === 2 ? 15 : 35;
+        let infBonus = optIdx === 1 ? 0 : optIdx === 2 ? 0 : 20;
+
+        t.asset = Math.max(0, t.asset - cost);
+        let finalImpact = currentCrisis.impact * mult;
+        let change = t.asset * finalImpact;
+        t.asset = Math.max(0, t.asset + change);
+        
+        t.market += marketBonus;
+        t.influence += infBonus;
+
+        resBox.className = change >= 0 ? "event-box event-good" : "event-box event-bad";
+        resBox.innerHTML = `Tài sản biến động thực tế: ${change >= 0 ? '+' : ''}${Math.round(change)} 💰 dựa trên kịch bản ứng phó.`;
+
+        updateLeaderboard();
+
+        const activeTeams = teams.filter(tm => !tm.eliminated);
+        if(activeTeams.every(tm => r5Choices[tm.id])) {
+            document.getElementById('r5-end-btn').disabled = false;
+            document.getElementById('r5-end-btn').innerText = "🏁 Xem tổng kết chung cuộc vĩ mô";
+        }
+    }
+
+    function nextRound(r) {
+        currentRound = r + 1;
+        if (currentRound === 2) buildRound2();
+        if (currentRound === 3) buildRound3();
+        if (currentRound === 4) buildRound4();
+        showRound(currentRound);
+    }
+
+    function showRoundSummary(round) {
+        const box = document.getElementById(`summary-round-${round}`);
+        box.classList.add('active');
+        if(round === 1) {
+            box.innerHTML = `<p class=\"round-summary-title\">📊 Tổng Hợp Kiến Thức Vĩ Mô - Vòng 1 (Khởi nghiệp & Tích tụ ban đầu):</p> <div style=\"font-size:0.92em; color:#713f12; line-height: 1.6;\">     <b>Cơ sở lý luận về Tích tụ tư bản:</b> Vòng này tái hiện giai đoạn <i>Tích tụ tư bản</i> thông qua việc chuyển hóa giá trị thặng dư thành tư bản phụ thêm để mở rộng quy mô sản xuất. Việc lựa chọn các ngành cốt lõi như Bán dẫn, AI, Logistics, hay Năng lượng xanh thể hiện sự dịch chuyển dòng vốn vào các ngành có cấu tạo hữu cơ của tư bản ($c/v$) cao, đòi hỏi đầu tư lớn vào tư bản bất biến ($c$ - máy móc, công nghệ) so với tư bản khả biến ($v$ - tiền lương).<br><br>     <b>Ý nghĩa cốt lõi:</b> Sự phân hóa dòng vốn ban đầu minh họa quy luật thị trường tự do: các doanh nghiệp có hiệu suất đầu tư cao và chớp thời cơ tốt sẽ nhanh chóng tích lũy được ưu thế vượt trội, tạo tiền đề tất yếu cho quá trình tập trung tư bản và hình thành độc quyền ở các giai đoạn sau. </div>`;
+        } else if(round === 2) {
+            box.innerHTML = `<p class=\"round-summary-title\">📊 Tổng Hợp Kiến Thức Vĩ Mô - Vòng 2 (Cạnh Tranh Giành Giật Thị Phần):</p> <div style=\"font-size:0.92em; color:#713f12; line-height: 1.6;\">     <b>Cơ sở lý luận về Tập trung tư bản & Độc quyền:</b> Cuộc đấu giá kín phân phối hạ tầng chính là minh chứng sinh động cho quy luật <i>Tập trung tư bản</i> thông qua sáp nhập, thôn tính hoặc liên kết các tư bản cá biệt thành một tư bản lớn hơn. Khi các tập đoàn chấp nhận chi đậm để chiếm lĩnh hạ tầng độc quyền, họ đang thiết lập <b>Giá trị độc quyền</b> và <b>Lợi nhuận độc quyền cao</b> bằng cách khống chế các yếu tố đầu vào kinh tế.<br><br>     <b>Ý nghĩa cốt lõi:</b> Cạnh tranh tự do gay gắt sinh ra độc quyền là một quy luật khách quan của chủ nghĩa tư bản. Kẻ nắm giữ hạ tầng không chỉ bảo vệ được thị phần mà còn tạo ra rào cản gia nhập thị trường cực lớn, tước đoạt cơ hội tích lũy của các đối thủ nhỏ hơn, chuyển nền kinh tế từ trạng thái cạnh tranh hoàn hảo sang cạnh tranh độc quyền. </div>`;
+        } else if(round === 3) {
+            box.innerHTML = `<p class=\"round-summary-title\">📊 Tổng Hợp Kiến Thức Vĩ Mô - Vòng 3 (Sự Hình Thành Tư Bản Tài Chính & M&A):</p> <div style=\"font-size:0.92em; color:#713f12; line-height: 1.6;\">     <b>Cơ sở lý luận về Tư bản tài chính & Hệ thống tham dự:</b> Vòng M&A (Sáp nhập & Thôn tính) thể hiện luận điểm cốt lõi của Lênin về <i>Tư bản tài chính</i>: sự dung hợp sâu sắc giữa tư bản độc quyền ngân hàng và tư bản độc quyền công nghiệp. Thông qua <i>\"Hệ thống tham dự\"</i> (Holding system), công ty mẹ kiểm soát công ty con, công ty cháu bằng lượng cổ phần chi phối, tạo nên mạng lưới quyền lực liên kết chằng chịt.<br><br>     <b>Ý nghĩa cốt lõi:</b> Các thương vụ M&A thành công biến các doanh nghiệp đơn lẻ thành các <b>Đầu sỏ tài chính</b> (Financial Oligarchy). Quyền lực kinh tế lúc này không còn đo bằng sản lượng sản xuất thuần túy, mà được đo bằng khả năng thao túng dòng vốn, tước đoạt và phân phối lại tài sản toàn xã hội, tập trung quyền lực kinh tế tối cao vào tay một nhóm nhỏ. </div>`;
+        } else if(round === 4) {
+            box.innerHTML = `<p class=\"round-summary-title\">📊 Tổng Hợp Kiến Thức Vĩ Mô - Vòng 4 (Rủi Ro Hệ Thống & Khủng Hoảng Kinh Tế):</p> <div style=\"font-size:0.92em; color:#713f12; line-height: 1.6;\">     <b>Cơ sở lý luận về Khủng hoảng kinh tế & Vai trò của Nhà nước:</b> Việc các tập đoàn đối mặt với các thẻ biến động/khủng hoảng ngẫu nhiên mô phỏng tính chu kỳ và các <i>Mâu thuẫn cơ bản của chủ nghĩa tư bản</i> (giữa tính chất xã hội hóa của sản xuất và hình thức chiếm hữu tư nhân tư bản chủ nghĩa). Khi rủi ro hệ thống bùng phát, thị trường tự điều chỉnh bằng cách phá hủy lực lượng sản xuất hoặc gây sụt giảm tài sản nghiêm trọng.<br><br>     <b>Ý nghĩa cốt lõi:</b> Khủng hoảng tài chính là bộ lọc khốc liệt. Những tập đoàn duy trì cấu trúc vốn an toàn, quản trị rủi ro tốt và có đòn bẩy tài chính hợp lý mới có khả năng sống sót. Điều này giải thích tại sao trong nền kinh tế hiện đại luôn đòi hỏi sự can thiệp của Độc quyền nhà nước để điều tiết vĩ mô, thiết lập các hàng rào phòng vệ và cứu trợ hệ thống khi thị trường thất bại. </div>`;
+        }
+    }
+
+    function checkQuiz(qId, isCorrect, btnElement) {
+        const parent = btnElement.parentElement;
+        const buttons = parent.querySelectorAll('.quiz-opt-btn');
+        buttons.forEach(b => b.disabled = true);
+        if(isCorrect) btnElement.classList.add('correct');
+        else btnElement.classList.add('wrong');
+        document.getElementById(`quiz-ans-${qId}`).style.display = 'block';
+    }
+
+    function endGame() {
+        showRound('final');
+        let maxScore = -9999;
+        let winnerName = "Không xác định";
+        teams.forEach(t => {
+            const total = calculateTotal(t);
+            if (!t.eliminated && total > maxScore) {
+                maxScore = total;
+                winnerName = t.name;
+            }
+        });
+        document.getElementById('winner-announcement').innerHTML = `
+            <h3 style="margin:0 0 10px 0; font-size:1.6em; font-family:'Fraunces',serif;">🎉 ĐẦU SỎ TÀI CHÍNH CHIẾN THẮNG: ${winnerName.toUpperCase()} 🎉</h3>
+            <p style="margin:0; font-size:1.15em;">Tổng điểm quyền lực độc quyền vĩ mô tối ưu: <b>${Math.round(maxScore)} điểm</b></p>
+        `;
+    }
+
+    window.onload = function() { generateTeamSetupInputs(); };
+</script>
+</body>
+</html>
